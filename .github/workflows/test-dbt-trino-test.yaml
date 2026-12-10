@@ -21,6 +21,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Bumped manually after a local run of the self-test. dbt-trino does not pin dbt-core exactly,
+# so pin both.
+env:
+  DBT_CORE_VERSION: 1.12.8
+  DBT_TRINO_VERSION: 1.12.0
+
 jobs:
   self-test:
     runs-on: ubuntu-24.04
@@ -36,7 +42,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dbt-trino
-        run: python -m pip install dbt-trino
+        run: python -m pip install "dbt-core==${DBT_CORE_VERSION}" "dbt-trino==${DBT_TRINO_VERSION}"
 
       - uses: ./actions/dbt-trino-test
         with:
