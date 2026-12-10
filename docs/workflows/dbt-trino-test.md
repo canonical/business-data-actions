@@ -21,7 +21,7 @@ Put these next to the dbt project, by default in `e2e_test/`:
 |------|----------|
 | `dbt-trino-test.toml` | Catalogs, fixtures, dbt profile name and target schema |
 | `fixtures.sql` | Source tables and rows, loaded into one or more catalogs |
-| `scenarios.py` | The checks, as a `scenarios(runner)` function |
+| `scenarios.py` | The checks, as `test_*` functions |
 
 The Trino catalog files and `profiles.yml` are generated at run time.
 
@@ -56,33 +56,31 @@ PostgreSQL SQL and must create their own schemas.
 
 ### Scenarios
 
-`scenarios.py` must define `scenarios(runner)`, and may define `setup(runner)`, which runs after
-fixtures are loaded and `dbt_setup` has run. `runner` is a `dbt_trino_test.Runner`:
+`scenarios.py` defines one function per scenario. To write one, see
+[Write dbt-trino-test scenarios](dbt-trino-test-scenarios.md).
 
-| Method | Description |
-|--------|-------------|
-| `section(title)` | Prints a heading |
+- Every function whose name starts with `test_` is a scenario. Scenarios run in the order they
+  are defined, against the same databases, and are numbered in the output.
+- The first line of the docstring is the scenario's heading. Without a docstring, the heading
+  comes from the function name.
+- Each scenario receives a `dbt_trino_test.Runner`.
+- An optional `setup(runner)` function runs once, after the fixtures are loaded and `dbt_setup`
+  has run.
+- If a scenario raises an exception, including a failed `assert`, it counts as one failed check
+  and the next scenario runs.
+
+| `Runner` method | Description |
+|-----------------|-------------|
 | `dbt(*args)` | Runs dbt in the project; returns `True` on success |
 | `sql(catalog, sql)` | Runs statements in the PostgreSQL database behind `catalog` |
-| `query(catalog, sql)` | Returns the unaligned output of a query |
+| `query(catalog, sql)` | Returns the unaligned output of a query, as a string |
 | `table_checksum(catalog, table)` | Order-independent checksum of a table, to assert it did not change |
 | `assert_eq(description, actual, expected)` | Records a check |
 | `expect_dbt_success(description, *args)` | Runs dbt and records a check that it succeeds |
 | `expect_dbt_failure(description, message, *args)` | Runs dbt and records a check that it fails with `message` in its output |
+| `section(title)` | Prints an extra heading inside a scenario |
 
-```python
-from dbt_trino_test import Runner
-
-
-def scenarios(r: Runner) -> None:
-    r.section("1. Full build")
-    r.expect_dbt_success("dbt build succeeds", "build", "--full-refresh")
-    r.assert_eq(
-        "orders loaded", r.query("example_dev", "select count(*) from analytics.orders"), "2"
-    )
-```
-
-[tests/dbt-trino-test](../../tests/dbt-trino-test) is a complete example.
+`dbt_log` is the path of the last dbt command's output.
 
 ## Usage
 

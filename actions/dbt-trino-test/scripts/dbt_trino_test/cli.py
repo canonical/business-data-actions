@@ -3,13 +3,15 @@
 Usage:  dbt-trino-test [--config PATH] [--keep]
 
 Starts Trino + PostgreSQL, creates one database per configured catalog, loads the fixtures,
-writes a dbt profile, runs the setup dbt commands, then calls `scenarios(runner)` from the
-configured scenarios module. Requires docker and dbt-trino on PATH.
+writes a dbt profile, runs the setup dbt commands, then runs every `test_*` function in the
+scenarios module, in definition order. Requires docker and dbt-trino on PATH.
 """
 
 import argparse
 import importlib.util
+import inspect
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
@@ -24,9 +26,40 @@ def load_scenarios(path: Path) -> ModuleType:
         raise ValueError(f"cannot load scenarios from {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    if not callable(getattr(module, "scenarios", None)):
-        raise ValueError(f"{path} must define scenarios(runner)")
     return module
+
+
+def collect_tests(module: ModuleType) -> list[Callable[[Runner], None]]:
+    """`test_*` functions defined in the module itself, in definition order."""
+    tests = [
+        obj
+        for name, obj in vars(module).items()
+        if name.startswith("test_")
+        and inspect.isfunction(obj)
+        and obj.__module__ == module.__name__
+    ]
+    if not tests:
+        raise ValueError(f"{module.__file__} defines no test_* functions")
+    return tests
+
+
+def title(test: Callable[[Runner], None]) -> str:
+    doc = inspect.getdoc(test)
+    if doc:
+        return doc.splitlines()[0]
+    return test.__name__.removeprefix("test_").replace("_", " ").capitalize()
+
+
+def run_tests(runner: Runner, tests: list[Callable[[Runner], None]]) -> None:
+    """Runs each test; an exception fails that test and the run continues with the next one."""
+    for number, test in enumerate(tests, start=1):
+        runner.section(f"{number}. {title(test)}")
+        try:
+            test(runner)
+        except AssertionError as error:
+            runner.failed(f"assertion failed: {error}" if str(error) else "assertion failed")
+        except Exception as error:
+            runner.failed(f"{test.__name__} raised {type(error).__name__}: {error}")
 
 
 def setup(runner: Runner) -> None:
@@ -65,6 +98,7 @@ def main() -> int:
         print(config.target_dir)
         return 0
     scenarios = load_scenarios(config.scenarios)
+    tests = collect_tests(scenarios)
     config.target_dir.mkdir(parents=True, exist_ok=True)
 
     print("Starting local Trino + PostgreSQL...")
@@ -81,7 +115,7 @@ def main() -> int:
         setup(runner)
         if callable(getattr(scenarios, "setup", None)):
             scenarios.setup(runner)
-        scenarios.scenarios(runner)
+        run_tests(runner, tests)
     finally:
         stack.stop()
 
