@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dbt-trino-test"
+version = "0.1.0"
+description = "End-to-end tests for dbt projects against a throwaway Trino + PostgreSQL stack"
+requires-python = ">=3.12"
+dependencies = ["testcontainers[postgres]>=4.15"]
+
+[project.scripts]
+dbt-trino-test = "dbt_trino_test.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+packages = ["dbt_trino_test"]

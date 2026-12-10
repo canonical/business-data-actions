@@ -1,0 +1,10 @@
+# Self-test for actions/dbt-trino-test
+profile = "example"
+target_catalog = "example_dev"
+schema = "analytics"
+dbt_setup = ["deps"]
+
+[catalogs.example_raw]
+fixtures = "fixtures.sql"
+
+[catalogs.example_dev]

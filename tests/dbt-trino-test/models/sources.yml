@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    database: example_raw
+    schema: app
+    tables:
+      - name: orders
+
+models:
+  - name: orders
+    columns:
+      - name: id
+        data_tests:
+          - unique
+          - not_null
