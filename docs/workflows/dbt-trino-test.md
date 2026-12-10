@@ -28,14 +28,14 @@ The Trino catalog files and `profiles.yml` are generated at run time.
 ### Configuration
 
 ```toml
-profile = "salesforce"                 # profile name from dbt_project.yml
-target_catalog = "salesforce_developer" # catalog dbt writes to
-schema = "canonical"                    # target schema; created if missing
+profile = "example"            # profile name from dbt_project.yml
+target_catalog = "example_dev" # catalog dbt writes to
+schema = "analytics"           # target schema; created if missing
 
-[catalogs.salesforce_restricted]
-fixtures = "fixtures.sql"               # a path or a list of paths
+[catalogs.example_raw]
+fixtures = "fixtures.sql"      # a path or a list of paths
 
-[catalogs.salesforce_developer]
+[catalogs.example_dev]
 ```
 
 | Key | Default | Description |
@@ -96,7 +96,7 @@ jobs:
   dbt-trino-test:
     uses: canonical/business-data-actions/.github/workflows/dbt-trino-test.yaml@<sha> # vX.Y.Z
     with:
-      working-directory: salesforce
+      working-directory: my-dbt-project
       config: local_test/dbt-trino-test.toml
       install-command: pipx install poetry && poetry install
       run-prefix: poetry run
@@ -106,7 +106,7 @@ jobs:
 |-------|---------|-------------|
 | `config` | `local_test/dbt-trino-test.toml` | Config path, relative to `working-directory` |
 | `working-directory` | `.` | Directory to run from |
-| `python-version` | `3.12` | Python version; 3.11 or later |
+| `python-version` | `3.12` | Python version; 3.12 or later |
 | `install-command` | `python -m pip install dbt-trino` | Installs dbt-trino and the project's dependencies |
 | `run-prefix` | empty | Prefix for commands in the dbt environment, such as `poetry run` |
 | `artifact-name` | `dbt-trino-test` | Artifact with the dbt target directory, uploaded on failure |
@@ -115,7 +115,7 @@ The artifact assumes the default `target_dir`.
 
 ## Running locally
 
-Requires docker and Python 3.11 or later, in an environment that has dbt-trino:
+Requires docker and Python 3.12 or later, in an environment that has dbt-trino:
 
 ```shell
 pip install "git+https://github.com/canonical/business-data-actions@<sha>#subdirectory=actions/dbt-trino-test"
@@ -123,19 +123,3 @@ dbt-trino-test --config local_test/dbt-trino-test.toml [--keep]
 ```
 
 `--keep` leaves the containers running and prints the Trino port.
-
-## Migrating salesforce/local_test in dbt-integrations
-
-1. In `pyproject.toml`, replace `testcontainers` with `dbt-trino-test` from this repository,
-   pinned by SHA (it requires Python 3.11 or later; the project currently allows 3.10).
-2. Add `local_test/dbt-trino-test.toml` with `profile = "salesforce"`,
-   `target_catalog = "salesforce_developer"`, `schema = "canonical"`, and the catalogs
-   `salesforce_restricted` (with `fixtures.sql`) and `salesforce_developer`.
-3. Move `scenarios()` from `run.py` to `local_test/scenarios.py`. Replace
-   `r.source_sql(...)` with `r.sql("salesforce_restricted", ...)`, `r.mart_query(...)` with
-   `r.query("salesforce_developer", ...)` and `print(...)` headings with `r.section(...)`. Keep
-   `campaign_snapshot` (now `r.table_checksum(...)`) and `campaign_summary` as module functions.
-4. Delete `run.py`, `profiles.yml` and `trino/catalog/`. Keep `fixtures.sql` unchanged. The
-   `canonical` schema in `salesforce_developer` is now created from `schema`.
-5. Replace the local test steps in `.github/workflows/ci.yaml` with a job that calls this
-   workflow, or with the composite action inside the existing matrix job.

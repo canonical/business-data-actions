@@ -15,7 +15,7 @@ on:
         type: string
         default: .
       python-version:
-        description: Python version to set up (3.11 or later)
+        description: Python version to set up (3.12 or later)
         type: string
         default: "3.12"
       install-command:
@@ -53,8 +53,8 @@ jobs:
           INSTALL_COMMAND: ${{ inputs.install-command }}
         run: bash -c "$INSTALL_COMMAND"
 
-      # TODO: pin to a commit on main once actions/dbt-trino-test is merged (see CONTRIBUTING.md).
-      - uses: canonical/business-data-actions/actions/dbt-trino-test@0000000000000000000000000000000000000000 # vX.Y.Z
+      # TODO: temporary branch ref for pre-merge trials; pin to a commit on main before release.
+      - uses: canonical/business-data-actions/actions/dbt-trino-test@feat/dbt-trino-test
         with:
           config: ${{ inputs.config }}
           working-directory: ${{ inputs.working-directory }}

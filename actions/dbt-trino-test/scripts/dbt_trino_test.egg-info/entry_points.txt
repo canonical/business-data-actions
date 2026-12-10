@@ -1,2 +1,0 @@
-[console_scripts]
-dbt-trino-test = dbt_trino_test.cli:main

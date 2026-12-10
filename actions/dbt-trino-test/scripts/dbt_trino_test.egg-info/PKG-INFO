@@ -1,6 +1,0 @@
-Metadata-Version: 2.4
-Name: dbt-trino-test
-Version: 0.1.0
-Summary: End-to-end tests for dbt projects against a throwaway Trino + PostgreSQL stack
-Requires-Python: >=3.11
-Requires-Dist: testcontainers[postgres]>=4.15

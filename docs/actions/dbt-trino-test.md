@@ -5,14 +5,14 @@ environment and runs the scenarios. Use it inside an existing job, for example a
 projects; otherwise use the [reusable workflow](../workflows/dbt-trino-test.md), which also
 documents the config file and scenarios API.
 
-The job must already have Python 3.11 or later and dbt-trino installed, and docker available
+The job must already have Python 3.12 or later and dbt-trino installed, and docker available
 (GitHub-hosted Ubuntu runners have it).
 
 ```yaml
 steps:
   - uses: canonical/business-data-actions/actions/dbt-trino-test@<sha> # vX.Y.Z
     with:
-      working-directory: salesforce
+      working-directory: my-dbt-project
       config: local_test/dbt-trino-test.toml
       run-prefix: poetry run
 ```
