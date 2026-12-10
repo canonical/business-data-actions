@@ -41,10 +41,4 @@ jobs:
       - uses: ./actions/dbt-trino-test
         with:
           working-directory: tests/dbt-trino-test
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: dbt-trino-test-self-test
-          path: tests/dbt-trino-test/local_test/target/
-          if-no-files-found: ignore
+          artifact-name: dbt-trino-test-self-test

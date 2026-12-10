@@ -13,12 +13,17 @@ steps:
   - uses: canonical/business-data-actions/actions/dbt-trino-test@<sha> # vX.Y.Z
     with:
       working-directory: my-dbt-project
-      config: local_test/dbt-trino-test.toml
+      config: e2e_test/dbt-trino-test.toml
       run-prefix: poetry run
 ```
 
 | Input | Default | Description |
 |-------|---------|-------------|
-| `config` | `local_test/dbt-trino-test.toml` | Config path, relative to `working-directory` |
+| `config` | `e2e_test/dbt-trino-test.toml` | Config path, relative to `working-directory` |
 | `working-directory` | `.` | Directory to run from |
 | `run-prefix` | empty | Prefix for commands in the dbt environment, such as `poetry run` |
+| `artifact-name` | `dbt-trino-test` | Artifact with the `target_dir` contents, uploaded on failure |
+
+| Output | Description |
+|--------|-------------|
+| `target-dir` | Absolute path of the resolved `target_dir` |

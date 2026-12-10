@@ -15,7 +15,7 @@ The same tool runs locally and in CI:
 
 ## What the consumer provides
 
-Put these next to the dbt project, by default in `local_test/`:
+Put these next to the dbt project, by default in `e2e_test/`:
 
 | File | Contents |
 |------|----------|
@@ -97,21 +97,19 @@ jobs:
     uses: canonical/business-data-actions/.github/workflows/dbt-trino-test.yaml@<sha> # vX.Y.Z
     with:
       working-directory: my-dbt-project
-      config: local_test/dbt-trino-test.toml
+      config: e2e_test/dbt-trino-test.toml
       install-command: pipx install poetry && poetry install
       run-prefix: poetry run
 ```
 
 | Input | Default | Description |
 |-------|---------|-------------|
-| `config` | `local_test/dbt-trino-test.toml` | Config path, relative to `working-directory` |
+| `config` | `e2e_test/dbt-trino-test.toml` | Config path, relative to `working-directory` |
 | `working-directory` | `.` | Directory to run from |
 | `python-version` | `3.12` | Python version; 3.12 or later |
 | `install-command` | `python -m pip install dbt-trino` | Installs dbt-trino and the project's dependencies |
 | `run-prefix` | empty | Prefix for commands in the dbt environment, such as `poetry run` |
-| `artifact-name` | `dbt-trino-test` | Artifact with the dbt target directory, uploaded on failure |
-
-The artifact assumes the default `target_dir`.
+| `artifact-name` | `dbt-trino-test` | Artifact with the `target_dir` contents, uploaded on failure |
 
 ## Running locally
 
@@ -119,7 +117,7 @@ Requires docker and Python 3.12 or later, in an environment that has dbt-trino:
 
 ```shell
 pip install "git+https://github.com/canonical/business-data-actions@<sha>#subdirectory=actions/dbt-trino-test"
-dbt-trino-test --config local_test/dbt-trino-test.toml [--keep]
+dbt-trino-test --config e2e_test/dbt-trino-test.toml [--keep]
 ```
 
 `--keep` leaves the containers running and prints the Trino port.

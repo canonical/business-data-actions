@@ -47,15 +47,23 @@ def main() -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path("local_test/dbt-trino-test.toml"),
+        default=Path("e2e_test/dbt-trino-test.toml"),
         help="test configuration file (default: %(default)s)",
     )
     parser.add_argument(
         "--keep", action="store_true", help="leave the containers running afterwards"
     )
+    parser.add_argument(
+        "--print-target-dir",
+        action="store_true",
+        help="print the resolved output directory and exit",
+    )
     args = parser.parse_args()
 
     config = config_module.load(args.config)
+    if args.print_target_dir:
+        print(config.target_dir)
+        return 0
     scenarios = load_scenarios(config.scenarios)
     config.target_dir.mkdir(parents=True, exist_ok=True)
 

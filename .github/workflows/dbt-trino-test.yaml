@@ -9,7 +9,7 @@ on:
       config:
         description: Path to the dbt-trino-test TOML config, relative to working-directory
         type: string
-        default: local_test/dbt-trino-test.toml
+        default: e2e_test/dbt-trino-test.toml
       working-directory:
         description: Directory to run from, usually the dbt project directory
         type: string
@@ -27,7 +27,7 @@ on:
         type: string
         default: ""
       artifact-name:
-        description: Name of the artifact with dbt logs, uploaded on failure
+        description: Name of the artifact with the dbt output directory, uploaded on failure
         type: string
         default: dbt-trino-test
 
@@ -59,18 +59,4 @@ jobs:
           config: ${{ inputs.config }}
           working-directory: ${{ inputs.working-directory }}
           run-prefix: ${{ inputs.run-prefix }}
-
-      - name: Locate dbt output
-        if: failure()
-        id: target
-        working-directory: ${{ inputs.working-directory }}
-        env:
-          CONFIG: ${{ inputs.config }}
-        run: echo "dir=$(dirname "$CONFIG")/target" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: ${{ inputs.artifact-name }}
-          path: ${{ inputs.working-directory }}/${{ steps.target.outputs.dir }}/
-          if-no-files-found: ignore
+          artifact-name: ${{ inputs.artifact-name }}
