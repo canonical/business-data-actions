@@ -1,0 +1,76 @@
+name: dbt Trino test
+
+# Runs end-to-end dbt scenarios against a throwaway Trino + PostgreSQL stack.
+# See docs/workflows/dbt-trino-test.md.
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: Path to the dbt-trino-test TOML config, relative to working-directory
+        type: string
+        default: local_test/dbt-trino-test.toml
+      working-directory:
+        description: Directory to run from, usually the dbt project directory
+        type: string
+        default: .
+      python-version:
+        description: Python version to set up (3.11 or later)
+        type: string
+        default: "3.12"
+      install-command:
+        description: Command that installs dbt-trino and the project's Python dependencies
+        type: string
+        default: python -m pip install dbt-trino
+      run-prefix:
+        description: Prefix for commands in the dbt environment, for example `poetry run`
+        type: string
+        default: ""
+      artifact-name:
+        description: Name of the artifact with dbt logs, uploaded on failure
+        type: string
+        default: dbt-trino-test
+
+permissions: {}
+
+jobs:
+  dbt-trino-test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install dependencies
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          INSTALL_COMMAND: ${{ inputs.install-command }}
+        run: bash -c "$INSTALL_COMMAND"
+
+      # TODO: pin to a commit on main once actions/dbt-trino-test is merged (see CONTRIBUTING.md).
+      - uses: canonical/business-data-actions/actions/dbt-trino-test@0000000000000000000000000000000000000000 # vX.Y.Z
+        with:
+          config: ${{ inputs.config }}
+          working-directory: ${{ inputs.working-directory }}
+          run-prefix: ${{ inputs.run-prefix }}
+
+      - name: Locate dbt output
+        if: failure()
+        id: target
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: echo "dir=$(dirname "$CONFIG")/target" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.working-directory }}/${{ steps.target.outputs.dir }}/
+          if-no-files-found: ignore

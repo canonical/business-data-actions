@@ -9,11 +9,13 @@ Shared GitHub Actions reusable workflows and composite actions for the Business 
 | Workflow | Description |
 |----------|-------------|
 | [`retain-reviewers`](docs/workflows/retain-reviewers.md) | Re-requests teams/users on a PR until it has the required approvals |
+| [`dbt-trino-test`](docs/workflows/dbt-trino-test.md) | Runs end-to-end dbt scenarios against a throwaway Trino + PostgreSQL stack |
 
 ### Composite actions
 
 | Action | Description |
 |--------|-------------|
+| [`dbt-trino-test`](docs/actions/dbt-trino-test.md) | Runs dbt-trino-test scenarios as a step in an existing job |
 
 ## Usage
 

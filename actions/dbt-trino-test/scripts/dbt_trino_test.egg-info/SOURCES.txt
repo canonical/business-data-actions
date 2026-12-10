@@ -1,0 +1,12 @@
+pyproject.toml
+scripts/dbt_trino_test/__init__.py
+scripts/dbt_trino_test/cli.py
+scripts/dbt_trino_test/config.py
+scripts/dbt_trino_test/runner.py
+scripts/dbt_trino_test/stack.py
+scripts/dbt_trino_test.egg-info/PKG-INFO
+scripts/dbt_trino_test.egg-info/SOURCES.txt
+scripts/dbt_trino_test.egg-info/dependency_links.txt
+scripts/dbt_trino_test.egg-info/entry_points.txt
+scripts/dbt_trino_test.egg-info/requires.txt
+scripts/dbt_trino_test.egg-info/top_level.txt

@@ -1,0 +1,8 @@
+name: dbt_trino_test_example
+version: "1.0.0"
+profile: example
+models:
+  dbt_trino_test_example:
+    +materialized: incremental
+    +incremental_strategy: append
+    +views_enabled: false
