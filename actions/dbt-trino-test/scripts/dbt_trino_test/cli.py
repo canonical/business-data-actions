@@ -102,22 +102,18 @@ def main() -> int:
     config.target_dir.mkdir(parents=True, exist_ok=True)
 
     print("Starting local Trino + PostgreSQL...")
-    stack = Stack(
+    with Stack(
         catalogs=list(config.catalogs),
         catalog_dir=config.target_dir / "trino" / "catalog",
         postgres_image=config.postgres_image,
         trino_image=config.trino_image,
         keep=args.keep,
-    )
-    runner = Runner(stack, config)
-    try:
-        stack.start()
+    ) as stack:
+        runner = Runner(stack, config)
         setup(runner)
         if callable(getattr(scenarios, "setup", None)):
             scenarios.setup(runner)
         run_tests(runner, tests)
-    finally:
-        stack.stop()
 
     print()
     if runner.failures:

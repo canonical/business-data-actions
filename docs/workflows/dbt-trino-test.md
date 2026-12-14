@@ -51,6 +51,10 @@ fixtures = "fixtures.sql"      # a path or a list of paths
 | `postgres_image` | `postgres:16` | PostgreSQL image |
 | `trino_image` | `trinodb/trino:484` | Trino image |
 
+You must configure at least one catalog. Catalog and schema names must start with a lowercase
+letter and contain only lowercase letters, digits and underscores. Container image names must not
+be empty.
+
 Relative paths are resolved against the directory of the config file. Fixtures are plain
 PostgreSQL SQL and must create their own schemas.
 

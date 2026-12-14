@@ -38,14 +38,29 @@ def load(path: Path) -> Config:
             raise ValueError(f"{path}: missing required key '{key}'")
         return raw[key]
 
+    raw_catalogs = require("catalogs")
+    if not isinstance(raw_catalogs, dict) or not raw_catalogs:
+        raise ValueError(f"{path}: 'catalogs' must contain at least one catalog")
+
     catalogs: dict[str, list[Path]] = {}
-    for name, settings in require("catalogs").items():
+    for name, settings in raw_catalogs.items():
         if not CATALOG_NAME.match(name):
             raise ValueError(f"{path}: invalid catalog name '{name}'")
         fixtures = settings.get("fixtures", [])
         if isinstance(fixtures, str):
             fixtures = [fixtures]
         catalogs[name] = [resolve(f) for f in fixtures]
+
+    schema = require("schema")
+    if not isinstance(schema, str) or not CATALOG_NAME.fullmatch(schema):
+        raise ValueError(f"{path}: invalid schema name '{schema}'")
+
+    postgres_image = raw.get("postgres_image", DEFAULT_POSTGRES_IMAGE)
+    if not isinstance(postgres_image, str) or not postgres_image.strip():
+        raise ValueError(f"{path}: 'postgres_image' must be a non-empty string")
+    trino_image = raw.get("trino_image", DEFAULT_TRINO_IMAGE)
+    if not isinstance(trino_image, str) or not trino_image.strip():
+        raise ValueError(f"{path}: 'trino_image' must be a non-empty string")
 
     target_catalog = require("target_catalog")
     if target_catalog not in catalogs:
@@ -58,9 +73,9 @@ def load(path: Path) -> Config:
         scenarios=resolve(raw.get("scenarios", "scenarios.py")),
         profile=require("profile"),
         target_catalog=target_catalog,
-        schema=require("schema"),
+        schema=schema,
         catalogs=catalogs,
         dbt_setup=[cmd.split() for cmd in raw.get("dbt_setup", ["deps", "seed"])],
-        postgres_image=raw.get("postgres_image", DEFAULT_POSTGRES_IMAGE),
-        trino_image=raw.get("trino_image", DEFAULT_TRINO_IMAGE),
+        postgres_image=postgres_image,
+        trino_image=trino_image,
     )
