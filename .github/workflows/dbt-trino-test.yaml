@@ -54,7 +54,7 @@ jobs:
         run: bash -c "$INSTALL_COMMAND"
 
       # TODO: pin to a commit on main once actions/dbt-trino-test is merged (see CONTRIBUTING.md).
-      - uses: canonical/business-data-actions/actions/dbt-trino-test@0000000000000000000000000000000000000000 # vX.Y.Z
+      - uses: canonical/business-data-actions/actions/dbt-trino-test@feat/dbt-trino-test
         with:
           config: ${{ inputs.config }}
           working-directory: ${{ inputs.working-directory }}
