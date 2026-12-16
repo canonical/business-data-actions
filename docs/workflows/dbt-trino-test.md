@@ -109,9 +109,12 @@ jobs:
 | `config` | `e2e_test/dbt-trino-test.toml` | Config path, relative to `working-directory` |
 | `working-directory` | `.` | Directory to run from |
 | `python-version` | `3.12` | Python version; 3.12 or later |
-| `install-command` | `python -m pip install dbt-trino` | Installs dbt-trino and the project's dependencies |
+| `install-command` | `python -m pip install "dbt-core==1.12.8" "dbt-trino==1.12.0"` | Installs the tested dbt versions and the project's dependencies |
 | `run-prefix` | empty | Prefix for commands in the dbt environment, such as `poetry run` |
 | `artifact-name` | `dbt-trino-test` | Artifact with the `target_dir` contents, uploaded on failure |
+
+The default dbt versions match the self-test and are bumped deliberately as a pair. Override
+`install-command` if your project requires different versions or manages its own dependencies.
 
 ## Running locally
 
