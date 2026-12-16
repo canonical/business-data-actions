@@ -7,7 +7,7 @@ from pathlib import Path
 
 DEFAULT_POSTGRES_IMAGE = "postgres:16"
 DEFAULT_TRINO_IMAGE = "trinodb/trino:484"
-CATALOG_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
+CATALOG_NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 
 
 @dataclass
