@@ -1,0 +1,50 @@
+name: Test dbt-trino-test
+
+on:
+  pull_request:
+    paths:
+      - actions/dbt-trino-test/**
+      - tests/dbt-trino-test/**
+      - .github/workflows/dbt-trino-test.yaml
+      - .github/workflows/test-dbt-trino-test.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - actions/dbt-trino-test/**
+      - tests/dbt-trino-test/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Bumped manually after a local run of the self-test. dbt-trino does not pin dbt-core exactly,
+# so pin both.
+env:
+  DBT_CORE_VERSION: 1.12.8
+  DBT_TRINO_VERSION: 1.12.0
+
+jobs:
+  self-test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dbt-trino
+        run: python -m pip install "dbt-core==${DBT_CORE_VERSION}" "dbt-trino==${DBT_TRINO_VERSION}"
+
+      - uses: ./actions/dbt-trino-test
+        with:
+          working-directory: tests/dbt-trino-test
+          artifact-name: dbt-trino-test-self-test

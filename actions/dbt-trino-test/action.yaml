@@ -1,0 +1,58 @@
+name: dbt Trino test
+description: Runs end-to-end dbt scenarios against a throwaway Trino + PostgreSQL stack
+
+inputs:
+  config:
+    description: Path to the dbt-trino-test TOML config, relative to working-directory
+    default: e2e_test/dbt-trino-test.toml
+  working-directory:
+    description: Directory to run from
+    default: .
+  run-prefix:
+    description: >-
+      Prefix for commands that must run in the dbt environment, for example `poetry run`.
+      Empty means the active Python environment.
+    default: ""
+  artifact-name:
+    description: Name of the artifact with the dbt output directory, uploaded on failure
+    default: dbt-trino-test
+
+outputs:
+  target-dir:
+    description: Absolute path of the output directory (dbt target, logs, generated profile)
+    value: ${{ steps.install.outputs.target-dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install dbt-trino-test
+      id: install
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        CONFIG: ${{ inputs.config }}
+        RUN_PREFIX: ${{ inputs.run-prefix }}
+      run: |
+        # shellcheck disable=SC2086
+        $RUN_PREFIX python -m pip install --quiet "$ACTION_PATH"
+        # shellcheck disable=SC2086
+        echo "target-dir=$($RUN_PREFIX dbt-trino-test --config "$CONFIG" --print-target-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Run scenarios
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CONFIG: ${{ inputs.config }}
+        RUN_PREFIX: ${{ inputs.run-prefix }}
+      run: |
+        # shellcheck disable=SC2086
+        $RUN_PREFIX dbt-trino-test --config "$CONFIG"
+
+    - name: Upload dbt output
+      if: failure() && steps.install.outputs.target-dir != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.install.outputs.target-dir }}/
+        if-no-files-found: ignore
